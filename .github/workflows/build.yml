@@ -15,7 +15,17 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
           pip install --upgrade pip
-                    pip install "cython<3" git+https://github.com/kivy/buildozer.git
+          pip install "cython<3" git+https://github.com/kivy/buildozer.git
+      - name: First run (download SDK, may fail)
+        run: buildozer -v android debug || true
+      - name: Copy stable build-tools
+        run: |
+          V=$(ls $ANDROID_HOME/build-tools | grep -v rc | sort -V | tail -1)
+          echo "Pakai build-tools $V"
+          D=$HOME/.buildozer/android/platform/android-sdk/build-tools
+          mkdir -p $D
+          cp -r $ANDROID_HOME/build-tools/$V $D/$V
+          ls $D
       - name: Build APK
         run: buildozer -v android debug
       - uses: actions/upload-artifact@v4
